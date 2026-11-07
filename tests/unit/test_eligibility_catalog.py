@@ -133,7 +133,7 @@ def test_the_bundled_catalog_loads(tmp_path: Path) -> None:
     # a degree's length before its `or equivalent` read as the degree bar it is, and their two carriers.
     # D-651: 69 -> 71. `bachelor_in_field_listed`, the bare list-item degree bar whose marker is its
     # heading, and `bachelor_in_field_listed_preferred`, the carrier its hedge writes.
-    assert sum(len(f.patterns) for f in catalog.families) == 71
+    assert sum(len(f.patterns) for f in catalog.families) == 72
 
 
 def test_the_bundled_catalog_carries_every_suppressor_kind(tmp_path: Path) -> None:

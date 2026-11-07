@@ -238,7 +238,9 @@ INLINE_TWINS: list[tuple[str, str]] = [
 # body above, both scopes, in order. Recorded against the UNCHANGED splitter.
 # D-651: moved by the 17 corpus bodies it added, not by split_units, which reproduces d06c2bacea4c
 # over the previous corpus unchanged.
-SPLIT_UNITS_DIGEST = "1c53c5012ad04279c11c0cfc177139251edd70bb73f68b6d584e84deb424d0d0"
+# D-677: moved by the 4 India work-auth bodies, not by split_units, which reproduces 1c53c5012ad0
+# over the previous corpus unchanged.
+SPLIT_UNITS_DIGEST = "c3ccacb04d26df0ae8468c6bbe8f3b3b410eb89d0950195fe63a6ac9b185c543"
 
 
 @pytest.fixture(scope="module")

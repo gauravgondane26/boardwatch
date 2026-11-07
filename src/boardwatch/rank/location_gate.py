@@ -41,6 +41,7 @@ from functools import cache
 from typing import Literal
 
 from boardwatch.rank.location_data import (
+    AMBIGUOUS_REGION_MEMBERS,
     AMBIGUOUS_REGIONS,
     BUNDLED_PACKS,
     CITIES_BY_ISO3,
@@ -50,6 +51,7 @@ from boardwatch.rank.location_data import (
     NON_US_ISO3,
     NON_US_ISO3_SUFFIX,
     NON_US_REGIONS,
+    OPT_IN_PACKS,
     POLICY_ONLY,
     REGIONS_TO_ISO3,
     CountryPack,
@@ -58,6 +60,8 @@ from boardwatch.rank.location_data import (
 LocationClass = Literal["us", "non_us", "unknown"]
 
 _SEGMENT_SPLIT = re.compile(r"[;|/•]| or ", re.IGNORECASE)
+# Finer than a segment, for `_regions_exclude` only: "Remote, AMER" and "Remote - Americas".
+_REGION_TOKEN_SPLIT = re.compile(r"[,()]|\s[-–]\s")
 
 
 def _fold(text: str) -> str:
@@ -292,13 +296,40 @@ class LocationTarget:
         found = resolve_countries(locations, self.packs)
         if found & self.countries:
             return "in_target"
-        return "out_of_target" if found else "unknown"
+        if found or _regions_exclude(locations, self.countries):
+            return "out_of_target"
+        return "unknown"
+
+
+def _regions_exclude(locations: Sequence[str], countries: frozenset[str]) -> bool:
+    """True when every place named is a broad region that covers none of `countries`.
+
+    Read only where the resolver found no country, so a confirmed place always decides first.
+    "Remote, AMER" stays undecidable for a US target (the region holds the US) but is outside an
+    India target. Any token that is not such a region, "Ontario" for one, keeps it undecidable.
+    """
+    named = False
+    for location in locations:
+        for segment in _SEGMENT_SPLIT.split(location):
+            for token in _REGION_TOKEN_SPLIT.split(segment):
+                low = _fold(token)
+                if not low or low in POLICY_ONLY:
+                    continue
+                members = AMBIGUOUS_REGION_MEMBERS.get(low)
+                if members is None or members & countries:
+                    return False
+                named = True
+    return named
 
 
 @cache
 def _location_target(
     countries: frozenset[str], packs: tuple[CountryPack, ...]
 ) -> LocationTarget:
+    have = {pack.iso3 for pack in packs}
+    packs = packs + tuple(
+        OPT_IN_PACKS[iso3] for iso3 in sorted(countries - have) if iso3 in OPT_IN_PACKS
+    )
     missing = sorted(countries - {pack.iso3 for pack in packs})
     abstain = (
         "missing_profile_field:target_countries" if not countries

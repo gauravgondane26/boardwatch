@@ -345,6 +345,7 @@ CITIES_BY_ISO3: dict[str, frozenset[str]] = dict(
     SVK=frozenset({"bratislava"}),
     SVN=frozenset({"ljubljana"}),
     SWE=frozenset({"stockholm", "gothenburg", "danderyd", "uppsala"}),
+    THA=frozenset({"bangkok"}),
     TUN=frozenset({"tunis"}),
     TUR=frozenset({"istanbul", "ankara"}),
     TWN=frozenset({"zhubei", "taipei", "kaohsiung", "hsinchu", "taoyuan", "taichung"}),
@@ -548,6 +549,18 @@ AMBIGUOUS_REGIONS = frozenset(
     {"americas", "north america", "worldwide", "anywhere", "global", "asia pacific", "remote"}
 )
 
+_NORTH_AMERICA = frozenset({"USA", "CAN", "MEX"})
+# What a region the resolver will not decide actually covers, for the one question it can answer
+# without guessing: does the region hold ANY target country? "Remote, AMER" cannot be read as the
+# US, but it plainly is not India. "worldwide", "global", "anywhere" and "remote" cover every
+# country, so they are absent and stay undecidable for every target. So is "asia pacific": it
+# holds India anyway, and for a US target the Pacific territories make it a policy question.
+AMBIGUOUS_REGION_MEMBERS: dict[str, frozenset[str]] = dict({
+    "americas": _NORTH_AMERICA | _LATAM,
+    "amer": _NORTH_AMERICA | _LATAM,
+    "north america": _NORTH_AMERICA,
+})
+
 # Geography-free segments — a work arrangement, a placeholder, or an office nickname stub. They
 # never decide us/non_us; they are skipped so a real geographic segment beside them still counts.
 POLICY_ONLY = frozenset(
@@ -595,3 +608,29 @@ USA_PACK = CountryPack(
 
 # The packs that ship. Any other country's pack comes from the tenant's config (DESIGN-T183 Q6).
 BUNDLED_PACKS = tuple((USA_PACK,))
+
+IND_PACK = CountryPack(
+    iso3="IND",
+    markers=frozenset({"india"}),
+    bare_tokens=frozenset(),
+    # Punjab is left out: it names a Pakistani province too, and a strong signal runs before the
+    # foreign token map, so it would claim "Lahore, Punjab" for India.
+    subdivision_names=frozenset({
+        "andhra pradesh", "arunachal pradesh", "assam", "bihar", "chhattisgarh", "goa",
+        "gujarat", "haryana", "himachal pradesh", "jharkhand", "karnataka", "kerala",
+        "madhya pradesh", "maharashtra", "manipur", "meghalaya", "mizoram", "nagaland",
+        "odisha", "rajasthan", "sikkim", "tamil nadu", "telangana", "tripura",
+        "uttar pradesh", "uttarakhand", "west bengal", "chandigarh", "puducherry",
+    }),
+    # No two-letter codes: TN, GA, AR, MN and others are US state codes too, and with India the
+    # target its pack runs first, so "Nashville, TN" would read India.
+    subdivision_codes=frozenset(),
+    # A bare six-digit run is not distinctive enough to confirm India (CHN, SGP, RUS share it).
+    postal_pattern=None,
+    cities=CITIES_BY_ISO3["IND"],
+)
+
+# Packs a tenant gets only by targeting their country, so a profile that does not target it
+# reads every posting exactly as before. Known residual: "Bangalore, IN" still reads Indiana,
+# because the USA pack's state code is strong and no India signal in that segment is.
+OPT_IN_PACKS: dict[str, CountryPack] = dict(IND=IND_PACK)

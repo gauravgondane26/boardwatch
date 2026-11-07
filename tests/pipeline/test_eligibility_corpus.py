@@ -1648,6 +1648,10 @@ CASES: list[tuple] = [
     ('m1287:D-651 Codex r1 `Nice to haves:` is no recognised hedge heading, and the bar still only abstains', "Nice to haves:\n- Bachelor's degree in Computer Science.", {'highest_degree': 'none'}, {'work_auth': 'blocker', 'experience_years': 'blocker', 'clearance': 'blocker', 'degree': 'blocker'}, 'uncertain', [['degree:bachelor_in_field_listed', 'required', 'unknown']]),
     ('m1288:D-651 Codex r2 a conjoined higher level stands the bare bar down', "Minimum Qualifications:\n- Bachelor's degree in Computer Science and a PhD in Computer Science.", {'highest_degree': 'bachelor', 'field_of_study': 'computer_science'}, {'work_auth': 'blocker', 'experience_years': 'blocker', 'clearance': 'blocker', 'degree': 'blocker'}, 'uncertain', []),
     ('m1289:D-651 Codex r2 the bare row joins no exclusive group, so a doctorate bar in the next item still rejects', "Minimum Qualifications:\n- Bachelor's degree in Computer Science.\n- A PhD is required.", {'highest_degree': 'bachelor', 'field_of_study': 'computer_science'}, {'work_auth': 'blocker', 'experience_years': 'blocker', 'clearance': 'blocker', 'degree': 'blocker'}, 'ineligible', [['degree:bachelor_in_field_listed', 'required', 'met'], ['degree:doctorate_required', 'required', 'unmet']]),
+    ('m1290:wa in jurisdiction, Indian citizen met', 'Candidates must be authorized to work in India.', {'work_authorization': {'status': 'citizen', 'jurisdiction': 'in'}}, {'work_auth': 'blocker', 'experience_years': 'blocker', 'clearance': 'blocker', 'degree': 'blocker'}, 'eligible', [['work_auth:in_authorization_required', 'required', 'met']]),
+    ('m1291:wa in jurisdiction, US citizen abstains', 'Candidates must be authorized to work in India.', {'work_authorization': {'status': 'citizen', 'jurisdiction': 'us'}}, {'work_auth': 'blocker', 'experience_years': 'blocker', 'clearance': 'blocker', 'degree': 'blocker'}, 'uncertain', [['work_auth:in_authorization_required', 'required', 'unknown']]),
+    ('m1292:wa in jurisdiction, needs sponsorship is unmet', 'The right to work in India is required.', {'work_authorization': {'status': 'needs_sponsorship', 'jurisdiction': 'in'}}, {'work_auth': 'blocker', 'experience_years': 'blocker', 'clearance': 'blocker', 'degree': 'blocker'}, 'ineligible', [['work_auth:in_authorization_required', 'required', 'unmet']]),
+    ('m1293:wa a US requirement decides nothing for an in fact', 'Must be authorized to work in the United States.', {'work_authorization': {'status': 'citizen', 'jurisdiction': 'in'}}, {'work_auth': 'blocker', 'experience_years': 'blocker', 'clearance': 'blocker', 'degree': 'blocker'}, 'uncertain', [['work_auth:us_authorization_required', 'required', 'unknown']]),
 ]
 
 
@@ -1667,4 +1671,4 @@ def test_corpus_case(catalog, label, body, facts, policy, verdict, rows) -> None
 
 
 def test_the_corpus_is_complete() -> None:
-    assert len(CASES) == 1288
+    assert len(CASES) == 1292

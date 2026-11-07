@@ -103,7 +103,7 @@ families:
         choices: [citizen, permanent_resident, ead_or_similar, needs_sponsorship, prefer_not_to_say]
       - name: jurisdiction
         type: choice
-        choices: [us, ca, uk, eu, other, unspecified]
+        choices: [us, ca, uk, eu, in, other, unspecified]
       # P2a: orthogonal to `status`. Declaring this explicitly is what lets an
       # ead_or_similar holder be DECIDED against a sponsorship restriction instead of
       # forced to abstain; left unset, the resolver falls back to `status` alone.
@@ -206,6 +206,13 @@ families:
         scope: sentence
         requirement_text: "Must be authorized to work in Canada"
         pattern: '(?:must\s+(?:be|have|hold|possess)|require[sd]?|(?:will\s+)?needs?(?:\s+to\s+(?:be|have|hold|possess))?|proof\s+of|able\s+to\s+(?:provide|show))\s+(?:(?!\b(?:and|but|while|whereas|preferred|desirable|ideally|bonus|plus|desired|nice|for|in|of|at|on|from|by|with|as|within|under|across)\b)\w+\s+){0,3}?(?:(?:legally\s+)?(?:authori[sz]ed|eligible)\s+to\s+work\s+in\s+Canada|(?:the\s+)?(?:right|authori[sz]ation)\s+to\s+work\s+in\s+Canada|Canadian\s+work\s+authori[sz]ation)|(?:(?:legally\s+)?(?:authori[sz]ed|eligible)\s+to\s+work\s+in\s+Canada|(?:the\s+)?(?:right|authori[sz]ation)\s+to\s+work\s+in\s+Canada|Canadian\s+work\s+authori[sz]ation)\s*(?:(?!\b(?:and|but|while|whereas|preferred|desirable|ideally|bonus|plus|desired|nice|for|in|of|at|on|from|by|with|as|within|under|across)\b)[\w\x27]+\s+){0,3}?(?:required|mandatory|necessary|essential|compulsory|needed|non-?negotiable|a\s+must|a\s+requirement)'
+      - id: in_authorization_required
+        requiredness: required
+        implies: authorization_required
+        jurisdiction: in
+        scope: sentence
+        requirement_text: "Must be authorized to work in India"
+        pattern: '(?:must\s+(?:be|have|hold|possess)|require[sd]?|(?:will\s+)?needs?(?:\s+to\s+(?:be|have|hold|possess))?|proof\s+of|able\s+to\s+(?:provide|show))\s+(?:(?!\b(?:and|but|while|whereas|preferred|desirable|ideally|bonus|plus|desired|nice|for|in|of|at|on|from|by|with|as|within|under|across)\b)\w+\s+){0,3}?(?:(?:legally\s+)?(?:authori[sz]ed|eligible)\s+to\s+work\s+in\s+India|(?:the\s+)?(?:right|authori[sz]ation)\s+to\s+work\s+in\s+India|Indian\s+work\s+authori[sz]ation)|(?:(?:legally\s+)?(?:authori[sz]ed|eligible)\s+to\s+work\s+in\s+India|(?:the\s+)?(?:right|authori[sz]ation)\s+to\s+work\s+in\s+India|Indian\s+work\s+authori[sz]ation)\s*(?:(?!\b(?:and|but|while|whereas|preferred|desirable|ideally|bonus|plus|desired|nice|for|in|of|at|on|from|by|with|as|within|under|across)\b)[\w\x27]+\s+){0,3}?(?:required|mandatory|necessary|essential|compulsory|needed|non-?negotiable|a\s+must|a\s+requirement)'
       - id: us_citizen_or_lpr_required
         requiredness: required
         implies: citizen_or_lpr_required

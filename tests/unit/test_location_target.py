@@ -69,6 +69,45 @@ class TestTheTargetAndItsAbstain:
             "in_target"
         )
 
+    def test_an_ind_target_brings_its_opt_in_pack(self) -> None:
+        target = location_target(("IND",))
+        assert target.abstain is None
+        assert [pack.iso3 for pack in target.packs] == ["IND", "USA"]
+        for home in (["Bengaluru"], ["India Locations"], ["IN-Bengaluru"], ["Pune, Maharashtra"]):
+            assert target.classify(home) == "in_target", home
+        assert target.classify(["New York, NY"]) == "out_of_target"
+        assert target.classify(["Remote"]) == "unknown"
+
+    def test_a_target_that_skips_ind_never_sees_its_pack(self) -> None:
+        assert [pack.iso3 for pack in location_target(("USA",)).packs] == ["USA"]
+
+    def test_the_ind_pack_claims_no_us_state_code(self) -> None:
+        """No two-letter codes: with IND first, "Nashville, TN" must still read as the US."""
+        assert location_target(("IND",)).classify(["Nashville, TN"]) == "out_of_target"
+
+    @pytest.mark.parametrize(
+        "locations", [["Remote, AMER"], ["North America"], ["Americas"], ["Remote - Americas"]]
+    )
+    def test_a_region_without_the_target_is_outside_it(self, locations: list[str]) -> None:
+        assert location_target(("IND",)).classify(locations) == "out_of_target"
+        # The same region holds the US, so a US target still cannot decide it.
+        assert location_target(("USA",)).classify(locations) == "unknown"
+
+    @pytest.mark.parametrize(
+        "locations", [["Remote, Global"], ["Worldwide"], ["Asia Pacific"], ["Ontario - Remote"]]
+    )
+    def test_a_region_that_may_hold_the_target_stays_undecided(
+        self, locations: list[str]
+    ) -> None:
+        assert location_target(("IND",)).classify(locations) == "unknown"
+
+    def test_a_confirmed_place_beats_a_region(self) -> None:
+        assert location_target(("IND",)).classify(["Remote, AMER", "Bengaluru"]) == "in_target"
+
+    def test_bangkok_is_thailand(self) -> None:
+        assert location_target(("USA",)).classify(["Bangkok"]) == "out_of_target"
+        assert location_target(("IND",)).classify(["Bangkok"]) == "out_of_target"
+
 
 class TestTheRankerHardGate:
     def test_a_us_target_drops_a_foreign_posting(self) -> None:
