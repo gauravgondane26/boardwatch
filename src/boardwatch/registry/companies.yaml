@@ -12,6 +12,9 @@
 # added for workable and smartrecruiters so `doctor` can probe real connectivity for
 # those providers (scan/health.py's `_fallback`) without inflating the curated
 # starter set — they are catalog, not yet starter-grade.
+#
+# D-678 appends 68 boards with open India roles across six providers (workday included),
+# each probed live on 2026-11-07. None is starter-grade.
 companies:
   # --- greenhouse (18) ---
   - name: Stripe
@@ -165,4 +168,277 @@ companies:
   - name: Visa
     provider: smartrecruiters
     slug: visa
+    tags: []
+  # --- india (68): boards with open India roles, probed 2026-11-07 (D-678) ---
+  - name: Adyen
+    provider: greenhouse
+    slug: adyen
+    tags: []
+  - name: Agoda
+    provider: greenhouse
+    slug: agoda
+    tags: []
+  - name: Cockroach Labs
+    provider: greenhouse
+    slug: cockroachlabs
+    tags: []
+  - name: Commvault
+    provider: greenhouse
+    slug: commvault
+    tags: []
+  - name: Coupang
+    provider: greenhouse
+    slug: coupang
+    tags: []
+  - name: Druva
+    provider: greenhouse
+    slug: druva
+    tags: []
+  - name: Elastic
+    provider: greenhouse
+    slug: elastic
+    tags: []
+  - name: Fivetran
+    provider: greenhouse
+    slug: fivetran
+    tags: []
+  - name: Glance
+    provider: greenhouse
+    slug: glance
+    tags: []
+  - name: GoDaddy
+    provider: greenhouse
+    slug: godaddy
+    tags: []
+  - name: Groww
+    provider: greenhouse
+    slug: groww
+    tags: []
+  - name: HackerRank
+    provider: greenhouse
+    slug: hackerrank
+    tags: []
+  - name: Harness
+    provider: greenhouse
+    slug: harnessinc
+    tags: []
+  - name: InMobi
+    provider: greenhouse
+    slug: inmobi
+    tags: []
+  - name: Mixpanel
+    provider: greenhouse
+    slug: mixpanel
+    tags: []
+  - name: MongoDB
+    provider: greenhouse
+    slug: mongodb
+    tags: []
+  - name: New Relic
+    provider: greenhouse
+    slug: newrelic
+    tags: []
+  - name: Okta
+    provider: greenhouse
+    slug: okta
+    tags: []
+  - name: Ping Identity
+    provider: greenhouse
+    slug: pingidentity
+    tags: []
+  - name: Pure Storage
+    provider: greenhouse
+    slug: purestorage
+    tags: []
+  - name: Rubrik
+    provider: greenhouse
+    slug: rubrik
+    tags: []
+  - name: Sigmoid
+    provider: greenhouse
+    slug: sigmoid
+    tags: []
+  - name: SingleStore
+    provider: greenhouse
+    slug: singlestore
+    tags: []
+  - name: Starburst
+    provider: greenhouse
+    slug: starburst
+    tags: []
+  - name: Sumo Logic
+    provider: greenhouse
+    slug: sumologic
+    tags: []
+  - name: Thoughtworks
+    provider: greenhouse
+    slug: thoughtworks
+    tags: []
+  - name: Toast
+    provider: greenhouse
+    slug: toast
+    tags: []
+  - name: Twilio
+    provider: greenhouse
+    slug: twilio
+    tags: []
+  - name: Vercel
+    provider: greenhouse
+    slug: vercel
+    tags: []
+  - name: Yugabyte
+    provider: greenhouse
+    slug: yugabyte
+    tags: []
+  - name: Zscaler
+    provider: greenhouse
+    slug: zscaler
+    tags: []
+  - name: CRED
+    provider: lever
+    slug: cred
+    tags: []
+  - name: Hevo Data
+    provider: lever
+    slug: hevodata
+    tags: []
+  - name: Meesho
+    provider: lever
+    slug: meesho
+    tags: []
+  - name: Mindtickle
+    provider: lever
+    slug: mindtickle
+    tags: []
+  - name: Paytm
+    provider: lever
+    slug: paytm
+    tags: []
+  - name: Pocket FM
+    provider: lever
+    slug: pocketfm
+    tags: []
+  - name: Zeta
+    provider: lever
+    slug: zeta
+    tags: []
+  - name: Amplitude
+    provider: ashby
+    slug: amplitude
+    tags: []
+  - name: Atlan
+    provider: ashby
+    slug: atlan
+    tags: []
+  - name: Notion
+    provider: ashby
+    slug: notion
+    tags: []
+  - name: Snowflake
+    provider: ashby
+    slug: snowflake
+    tags: []
+  - name: Temporal
+    provider: ashby
+    slug: temporal
+    tags: []
+  - name: Zapier
+    provider: ashby
+    slug: zapier
+    tags: []
+  - name: Arista Networks
+    provider: smartrecruiters
+    slug: aristanetworks
+    tags: []
+  - name: Freshworks
+    provider: smartrecruiters
+    slug: freshworks
+    tags: []
+  - name: Grab
+    provider: smartrecruiters
+    slug: grab
+    tags: []
+  - name: ixigo
+    provider: smartrecruiters
+    slug: ixigo
+    tags: []
+  - name: ServiceNow
+    provider: smartrecruiters
+    slug: servicenow
+    tags: []
+  - name: Swiggy
+    provider: smartrecruiters
+    slug: swiggy
+    tags: []
+  - name: Unacademy
+    provider: smartrecruiters
+    slug: unacademy
+    tags: []
+  - name: Wise
+    provider: smartrecruiters
+    slug: wise
+    tags: []
+  - name: Apna
+    provider: workable
+    slug: apna
+    tags: []
+  - name: Adobe
+    provider: workday
+    slug: adobe.wd5.myworkdayjobs.com/adobe/external_experienced
+    tags: []
+  - name: Autodesk
+    provider: workday
+    slug: autodesk.wd1.myworkdayjobs.com/autodesk/Ext
+    tags: []
+  - name: Broadcom
+    provider: workday
+    slug: broadcom.wd1.myworkdayjobs.com/broadcom/External_Career
+    tags: []
+  - name: Capital One
+    provider: workday
+    slug: capitalone.wd12.myworkdayjobs.com/capitalone/Capital_One
+    tags: []
+  - name: Cisco
+    provider: workday
+    slug: cisco.wd5.myworkdayjobs.com/cisco/Cisco_Careers
+    tags: []
+  - name: Fidelity Investments
+    provider: workday
+    slug: fmr.wd1.myworkdayjobs.com/fmr/FidelityCareers
+    tags: []
+  - name: Intel
+    provider: workday
+    slug: intel.wd1.myworkdayjobs.com/intel/External
+    tags: []
+  - name: Mastercard
+    provider: workday
+    slug: mastercard.wd1.myworkdayjobs.com/mastercard/CorporateCareers
+    tags: []
+  - name: NVIDIA
+    provider: workday
+    slug: nvidia.wd5.myworkdayjobs.com/nvidia/NVIDIAExternalCareerSite
+    tags: []
+  - name: Palo Alto Networks
+    provider: workday
+    slug: paloaltonetworks.wd5.myworkdayjobs.com/paloaltonetworks/panwexternalcareers
+    tags: []
+  - name: PayPal
+    provider: workday
+    slug: paypal.wd1.myworkdayjobs.com/paypal/jobs
+    tags: []
+  - name: Philips
+    provider: workday
+    slug: philips.wd3.myworkdayjobs.com/philips/jobs-and-careers
+    tags: []
+  - name: Red Hat
+    provider: workday
+    slug: redhat.wd5.myworkdayjobs.com/redhat/jobs
+    tags: []
+  - name: Salesforce
+    provider: workday
+    slug: salesforce.wd12.myworkdayjobs.com/salesforce/External_Career_Site
+    tags: []
+  - name: Workday
+    provider: workday
+    slug: workday.wd5.myworkdayjobs.com/workday/Workday
     tags: []
