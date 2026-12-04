@@ -211,6 +211,17 @@ def test_a_plain_years_floor_with_no_degree_alternative_is_still_decided(catalog
     assert dets and all(d.abstained is None for d in dets)
 
 
+def test_an_abbreviated_exp_label_states_a_years_bar(catalog) -> None:
+    """Indian boards write "Exp: 4-12yrs". The label needs its separator and a years unit, so
+    an expiry date ("Exp: 12/2027") is not a bar."""
+    for body, years in (("What You'll Do Exp: 4-12yrs - Build tools.", "4"),
+                        ("Requirements Exp- 5-10 Years in hiring.", "5"),
+                        ("Card Exp: 12/2027.", None)):
+        dets = [d for d in detect(body, catalog, enabled_families=ALL)
+                if d.family == "experience_years"]
+        assert {d.values.get("years") for d in dets} == ({years} - {None}), body
+
+
 def test_an_or_between_two_degrees_does_not_waive_the_years_bar(catalog) -> None:
     """REGRESSION LOCK. "N years of experience and a Bachelor's or Master's degree" states BOTH
     a years floor and a degree; its `or` chooses between degrees. The years-first branch of the

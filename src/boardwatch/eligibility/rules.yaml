@@ -1176,13 +1176,15 @@ families:
       # Same suppressors as `total_years_minimum`, for the same reasons: a labelled block is
       # as capable of being hedged ("Experience Preferred: 5 years") or company-side as any
       # other, and a degree disjunction waives this bar as it waives that one.
+      # The label may be abbreviated, "Exp: 4-12yrs" (Indian job boards write it that way); the
+      # separator and the years unit are still required, so an expiry date cannot match.
       - id: labeled_years_minimum
         requiredness: required
         implies: total_years_minimum
         scope: sentence
         capture: years
         requirement_text: "At least {years} years of total experience"
-        pattern: '\bexperience(?:\s+(?:required|requirements?|needed|level|range))?\s*[:\-–—]+\s*(?:(?:at\s+least|a\s+minimum\s+of|minimum\s+of|min\.?)\s+)?(?P<years>(?<!between\s\d\sand\s)(?<!between\s\d\d\sand\s)(?<!\d\s[-–—]\s)(?<!\d[-–—]\s)(?<!months\s[-–—]\s)\d{1,2}|(?<!to\s)(?<!between\s\w{1}\sand\s)(?<!between\s\w{2}\sand\s)(?<!between\s\w{3}\sand\s)(?<!between\s\w{4}\sand\s)(?<!between\s\w{5}\sand\s)(?<!between\s\w{6}\sand\s)(?<!between\s\w{7}\sand\s)(?<!between\s\w{8}\sand\s)(?<!between\s\w{9}\sand\s)(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)(?:\s*\(\s*\d{1,2}\s*\))?)\s*(?:(?:[-–—]|\s+to\s+)\s*\d{1,2})?\s*\+?\s*(?:years?|yrs?)(?!\w)\.?'
+        pattern: '\b(?:experience|exp\b\.?)(?:\s+(?:required|requirements?|needed|level|range))?\s*[:\-–—]+\s*(?:(?:at\s+least|a\s+minimum\s+of|minimum\s+of|min\.?)\s+)?(?P<years>(?<!between\s\d\sand\s)(?<!between\s\d\d\sand\s)(?<!\d\s[-–—]\s)(?<!\d[-–—]\s)(?<!months\s[-–—]\s)\d{1,2}|(?<!to\s)(?<!between\s\w{1}\sand\s)(?<!between\s\w{2}\sand\s)(?<!between\s\w{3}\sand\s)(?<!between\s\w{4}\sand\s)(?<!between\s\w{5}\sand\s)(?<!between\s\w{6}\sand\s)(?<!between\s\w{7}\sand\s)(?<!between\s\w{8}\sand\s)(?<!between\s\w{9}\sand\s)(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)(?:\s*\(\s*\d{1,2}\s*\))?)\s*(?:(?:[-–—]|\s+to\s+)\s*\d{1,2})?\s*\+?\s*(?:years?|yrs?)(?!\w)\.?'
         subject_suppressors: [*company_side_years]
         suppressed_by_sentence: [*company_tenure_after_bar]
         suppressed_by_predicate: [*credit_predicate]
