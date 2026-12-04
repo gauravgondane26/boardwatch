@@ -46,6 +46,11 @@ fields:
       "head of": staff_plus   # dormant: 0 hits measured 2026-08-19
       chief: staff_plus       # dormant: 0 hits measured 2026-08-19
     roman: {"II": mid, "III": senior, "IV": senior}
+    # Words that name no rung yet are never an entry one: an architect designs what others build.
+    # Read only when no word above, level or numeral decided ("Senior Solutions Architect" stays
+    # senior). `mid`, so a mid target keeps them and an entry target does not. Whole words, so
+    # "Architecture" in "Engineer, Platform Architecture" is not one.
+    floor_words: {architect: mid}
     # Titles that state they are entry-level in so many words. These never decide a band — an
     # absent seniority word already reads `entry` — they RANK: for a profile targeting `entry`,
     # a software title carrying one sorts ahead of every other tier (`top_cmd._rank_tier`).

@@ -210,7 +210,13 @@ def parse_seniority(
         if band is not None:
             return band, f'roman numeral "{roman.group(1)}"'
 
-    # 5. Nothing found. Absence of signal is never seniority.
+    # 5. A floor word names no rung but rules out the lowest one ("Architect"). LAST on purpose:
+    #    first-match-wins would let it cap "Staff Security Architect" at its floor band.
+    for word in sorted(tier.floor_words, key=len, reverse=True):
+        if re.search(rf"\b{re.escape(word)}\b", masked, re.IGNORECASE):
+            return tier.floor_words[word], f'title word "{word}" is never an entry rung'
+
+    # 6. Nothing found. Absence of signal is never seniority.
     return "entry", "no seniority signal in title"
 
 
@@ -271,7 +277,9 @@ def build_token_probe(tier: FieldTier, catalog: LevelingCatalog) -> Callable[[st
     Built ONCE per rank by the caller, never per row: a single alternation scan plus one mask
     substitution is the whole cost, against the ~13 word searches a full parse would run.
     """
-    alternatives = [rf"(?i:\b{re.escape(word)}\b)" for word in tier.words]
+    alternatives = [
+        rf"(?i:\b{re.escape(word)}\b)" for word in (*tier.words, *tier.floor_words)
+    ]
     alternatives += [rf"\b{re.escape(numeral)}\b" for numeral in tier.roman]
     alternatives += [
         f"(?i:{_PATTERNS[name].pattern})"
