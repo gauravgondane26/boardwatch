@@ -211,6 +211,28 @@ def test_a_plain_years_floor_with_no_degree_alternative_is_still_decided(catalog
     assert dets and all(d.abstained is None for d in dets)
 
 
+def test_an_or_between_two_degrees_does_not_waive_the_years_bar(catalog) -> None:
+    """REGRESSION LOCK. "N years of experience and a Bachelor's or Master's degree" states BOTH
+    a years floor and a degree; its `or` chooses between degrees. The years-first branch of the
+    disjunction escape read that `or` as "experience OR a degree" and abstained the floor, so a
+    one-year profile read `eligible` against a 4+ year bar (Cisco, live posting). The second
+    case is the control: a years arm joined DIRECTLY to a degree by `or` still abstains."""
+    joined = (
+        "We are looking for a Software Engineer with 4+ Years of relevant experience and a "
+        "Bachelor's or Master's degree in Computer Science."
+    )
+    alternative = "5+ years of professional experience or a Bachelor's degree in Computer Science."
+    # A degree LADDER is a real second path ("... or 6 years and a Master's") and stays waived.
+    ladder = (
+        "Typically requires a minimum of 8 years of related experience with a Bachelor's "
+        "degree; or 6 years and a Master's degree."
+    )
+    for body, waived in ((joined, False), (alternative, True), (ladder, True)):
+        dets = [d for d in detect(body, catalog, enabled_families=ALL)
+                if d.family == "experience_years"]
+        assert dets and all((d.abstained is not None) is waived for d in dets), body
+
+
 def test_the_disjunction_abstain_waives_only_the_bar_its_OR_joins(catalog) -> None:
     """T104/D-531 REPLACED the document-scoped form this test used to lock.
 
