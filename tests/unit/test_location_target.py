@@ -86,7 +86,9 @@ class TestTheTargetAndItsAbstain:
         assert location_target(("IND",)).classify(["Nashville, TN"]) == "out_of_target"
 
     @pytest.mark.parametrize(
-        "locations", [["Remote, AMER"], ["North America"], ["Americas"], ["Remote - Americas"]]
+        "locations", [["Remote, AMER"], ["North America"], ["Americas"], ["Remote - Americas"],
+                      # A city shared with a US town: Ireland or Ohio, never India.
+                      ["Dublin"], ["Paris"]]
     )
     def test_a_region_without_the_target_is_outside_it(self, locations: list[str]) -> None:
         assert location_target(("IND",)).classify(locations) == "out_of_target"
@@ -100,6 +102,12 @@ class TestTheTargetAndItsAbstain:
         self, locations: list[str]
     ) -> None:
         assert location_target(("IND",)).classify(locations) == "unknown"
+
+    def test_a_country_prefix_decides_a_shared_city_name(self) -> None:
+        # "IE-Dublin" names Ireland outright, so even a US target can decide it.
+        for target in (("IND",), ("USA",)):
+            assert location_target(target).classify(["Dublin", "IE-Dublin"]) == "out_of_target"
+            assert location_target(target).classify(["FR-Paris"]) == "out_of_target"
 
     def test_a_confirmed_place_beats_a_region(self) -> None:
         assert location_target(("IND",)).classify(["Remote, AMER", "Bengaluru"]) == "in_target"

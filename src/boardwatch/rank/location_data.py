@@ -42,6 +42,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 # Bump when any set below changes, so a downstream cache or report can detect drift.
+# 9: the shared-name cities (dublin, paris, cambridge ...) joined AMBIGUOUS_REGION_MEMBERS with
+# every country they can name, so a target holding none of them excludes the bare name. A bare
+# "Dublin" still resolves `unknown`; only the target test changed. Also "ie-dublin" and
+# "fr-paris", the prefixed forms some ATSs write, which name their country outright.
 # 8: tianjin and chongqing, the two direct-administered municipalities CITIES_BY_ISO3 lacked
 # (beijing and shanghai were already in), and the 17 provincial capitals it lacked, all CHN. The
 # run-474 audit found "Tianjin, Tianjin" reading `unknown` and passing the location filter; the
@@ -72,7 +76,7 @@ from dataclasses import dataclass
 # 3: US_STATE_NAME_TO_ABBREV added and the two state sets derived from it. The classifier's
 # own tokens are unchanged — the map exists so `core.normalize.canonical_location` can fold
 # "Austin, Texas" and "Austin, TX" to one identity component.
-LOCATION_DATA_VERSION = 8
+LOCATION_DATA_VERSION = 9
 
 # The one source of truth for US states: both sets below are DERIVED from it, so adding a
 # state is one edit, not three that can disagree. Values are USPS abbreviations, which is
@@ -295,6 +299,8 @@ CITIES_BY_ISO3: dict[str, frozenset[str]] = dict(
     FRA=frozenset({
         "saint-etienne", "st. etienne", "st etienne", "lyon", "bordeaux", "lille", "nantes",
         "toulouse", "marseille", "buc", "suresnes",
+        # The shared name with its ISO-2 prefix ("FR-Paris"): FR is no US state code.
+        "fr-paris",
     }),
     GBR=frozenset({"london", "manchester", "edinburgh", "leeds", "glasgow", "belfast"}),
     GHA=frozenset({"accra"}),
@@ -306,7 +312,7 @@ CITIES_BY_ISO3: dict[str, frozenset[str]] = dict(
         "delhi", "new delhi", "noida", "kolkata", "ahmedabad", "kochi", "coimbatore", "jaipur",
         "indore", "nagpur", "surat",
     }),
-    IRL=frozenset({"cork", "galway"}),
+    IRL=frozenset({"cork", "galway", "ie-dublin"}),  # IE is no US state code
     ISL=frozenset({"reykjavik", "reykjavík"}),
     ISR=frozenset({"tel aviv", "haifa", "herzliya", "ramat gan", "rehovot"}),
     ITA=frozenset({"milan", "rome", "turin", "bologna", "milano"}),
@@ -559,6 +565,21 @@ AMBIGUOUS_REGION_MEMBERS: dict[str, frozenset[str]] = dict({
     "americas": _NORTH_AMERICA | _LATAM,
     "amer": _NORTH_AMERICA | _LATAM,
     "north america": _NORTH_AMERICA,
+    # The bare city names the curation rule above keeps out of every city set because a US town
+    # shares them. Neither reading may be guessed, but when NO reading is a target the posting is
+    # outside it either way: a bare "Dublin" is Ireland or Ohio, and neither is India. A US
+    # target still keeps it, since USA is a member.
+    "dublin": frozenset({"IRL", "USA"}),
+    "limerick": frozenset({"IRL", "USA"}),
+    "birmingham": frozenset({"GBR", "USA"}),
+    "cambridge": frozenset({"GBR", "USA"}),
+    "uxbridge": frozenset({"GBR", "USA"}),
+    "abingdon": frozenset({"GBR", "USA"}),
+    "paris": frozenset({"FRA", "USA"}),
+    "naples": frozenset({"ITA", "USA"}),
+    "san jose": frozenset({"CRI", "USA"}),
+    "moscow": frozenset({"RUS", "USA"}),
+    "valencia": frozenset({"ESP", "VEN", "USA"}),
 })
 
 # Geography-free segments — a work arrangement, a placeholder, or an office nickname stub. They
