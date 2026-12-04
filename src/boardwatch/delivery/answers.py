@@ -108,6 +108,7 @@ WORK_AUTH_STATUS_WORDS: dict[str, str] = {
 WORK_AUTH_JURISDICTION_WORDS: dict[str, str] = {
     "ca": "Canada",
     "eu": "European Union",
+    "in": "India",
     "other": "Another country",
     "uk": "United Kingdom",
     "unspecified": "Not specified",

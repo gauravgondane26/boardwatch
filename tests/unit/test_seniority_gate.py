@@ -42,6 +42,13 @@ class TestWordBoundaries:
         assert V("Distinguished Engineer", cat, tier)[0] == "above_band"
         assert V("Full Stack Engineer, Vice President", cat, tier)[0] == "above_band"
 
+    def test_architect_is_never_entry_but_never_caps_a_higher_word(self, cat, tier):
+        assert V("Architect, Software Development", cat, tier)[0] == "above_band"
+        assert V("Solutions Architect", cat, tier, target="mid")[0] == "in_band"
+        # A floor word is read last: "Staff" still decides, so a mid target still drops it.
+        assert V("Staff Security Architect", cat, tier, target="mid")[0] == "above_band"
+        assert V("Software Engineer, Platform Architecture", cat, tier)[0] == "in_band"
+
 
 class TestRoman:
     def test_engineer_i_is_entry_and_stays(self, cat, tier):

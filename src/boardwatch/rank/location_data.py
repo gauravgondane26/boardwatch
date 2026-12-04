@@ -42,6 +42,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 # Bump when any set below changes, so a downstream cache or report can detect drift.
+# 9: the shared-name cities (dublin, paris, cambridge ...) joined AMBIGUOUS_REGION_MEMBERS with
+# every country they can name, so a target holding none of them excludes the bare name. A bare
+# "Dublin" still resolves `unknown`; only the target test changed. Also "ie-dublin" and
+# "fr-paris", the prefixed forms some ATSs write, which name their country outright.
 # 8: tianjin and chongqing, the two direct-administered municipalities CITIES_BY_ISO3 lacked
 # (beijing and shanghai were already in), and the 17 provincial capitals it lacked, all CHN. The
 # run-474 audit found "Tianjin, Tianjin" reading `unknown` and passing the location filter; the
@@ -72,7 +76,7 @@ from dataclasses import dataclass
 # 3: US_STATE_NAME_TO_ABBREV added and the two state sets derived from it. The classifier's
 # own tokens are unchanged — the map exists so `core.normalize.canonical_location` can fold
 # "Austin, Texas" and "Austin, TX" to one identity component.
-LOCATION_DATA_VERSION = 8
+LOCATION_DATA_VERSION = 9
 
 # The one source of truth for US states: both sets below are DERIVED from it, so adding a
 # state is one edit, not three that can disagree. Values are USPS abbreviations, which is
@@ -295,6 +299,8 @@ CITIES_BY_ISO3: dict[str, frozenset[str]] = dict(
     FRA=frozenset({
         "saint-etienne", "st. etienne", "st etienne", "lyon", "bordeaux", "lille", "nantes",
         "toulouse", "marseille", "buc", "suresnes",
+        # The shared name with its ISO-2 prefix ("FR-Paris"): FR is no US state code.
+        "fr-paris",
     }),
     GBR=frozenset({"london", "manchester", "edinburgh", "leeds", "glasgow", "belfast"}),
     GHA=frozenset({"accra"}),
@@ -306,7 +312,7 @@ CITIES_BY_ISO3: dict[str, frozenset[str]] = dict(
         "delhi", "new delhi", "noida", "kolkata", "ahmedabad", "kochi", "coimbatore", "jaipur",
         "indore", "nagpur", "surat",
     }),
-    IRL=frozenset({"cork", "galway"}),
+    IRL=frozenset({"cork", "galway", "ie-dublin"}),  # IE is no US state code
     ISL=frozenset({"reykjavik", "reykjavík"}),
     ISR=frozenset({"tel aviv", "haifa", "herzliya", "ramat gan", "rehovot"}),
     ITA=frozenset({"milan", "rome", "turin", "bologna", "milano"}),
@@ -345,6 +351,7 @@ CITIES_BY_ISO3: dict[str, frozenset[str]] = dict(
     SVK=frozenset({"bratislava"}),
     SVN=frozenset({"ljubljana"}),
     SWE=frozenset({"stockholm", "gothenburg", "danderyd", "uppsala"}),
+    THA=frozenset({"bangkok"}),
     TUN=frozenset({"tunis"}),
     TUR=frozenset({"istanbul", "ankara"}),
     TWN=frozenset({"zhubei", "taipei", "kaohsiung", "hsinchu", "taoyuan", "taichung"}),
@@ -548,6 +555,33 @@ AMBIGUOUS_REGIONS = frozenset(
     {"americas", "north america", "worldwide", "anywhere", "global", "asia pacific", "remote"}
 )
 
+_NORTH_AMERICA = frozenset({"USA", "CAN", "MEX"})
+# What a region the resolver will not decide actually covers, for the one question it can answer
+# without guessing: does the region hold ANY target country? "Remote, AMER" cannot be read as the
+# US, but it plainly is not India. "worldwide", "global", "anywhere" and "remote" cover every
+# country, so they are absent and stay undecidable for every target. So is "asia pacific": it
+# holds India anyway, and for a US target the Pacific territories make it a policy question.
+AMBIGUOUS_REGION_MEMBERS: dict[str, frozenset[str]] = dict({
+    "americas": _NORTH_AMERICA | _LATAM,
+    "amer": _NORTH_AMERICA | _LATAM,
+    "north america": _NORTH_AMERICA,
+    # The bare city names the curation rule above keeps out of every city set because a US town
+    # shares them. Neither reading may be guessed, but when NO reading is a target the posting is
+    # outside it either way: a bare "Dublin" is Ireland or Ohio, and neither is India. A US
+    # target still keeps it, since USA is a member.
+    "dublin": frozenset({"IRL", "USA"}),
+    "limerick": frozenset({"IRL", "USA"}),
+    "birmingham": frozenset({"GBR", "USA"}),
+    "cambridge": frozenset({"GBR", "USA"}),
+    "uxbridge": frozenset({"GBR", "USA"}),
+    "abingdon": frozenset({"GBR", "USA"}),
+    "paris": frozenset({"FRA", "USA"}),
+    "naples": frozenset({"ITA", "USA"}),
+    "san jose": frozenset({"CRI", "USA"}),
+    "moscow": frozenset({"RUS", "USA"}),
+    "valencia": frozenset({"ESP", "VEN", "USA"}),
+})
+
 # Geography-free segments — a work arrangement, a placeholder, or an office nickname stub. They
 # never decide us/non_us; they are skipped so a real geographic segment beside them still counts.
 POLICY_ONLY = frozenset(
@@ -595,3 +629,29 @@ USA_PACK = CountryPack(
 
 # The packs that ship. Any other country's pack comes from the tenant's config (DESIGN-T183 Q6).
 BUNDLED_PACKS = tuple((USA_PACK,))
+
+IND_PACK = CountryPack(
+    iso3="IND",
+    markers=frozenset({"india"}),
+    bare_tokens=frozenset(),
+    # Punjab is left out: it names a Pakistani province too, and a strong signal runs before the
+    # foreign token map, so it would claim "Lahore, Punjab" for India.
+    subdivision_names=frozenset({
+        "andhra pradesh", "arunachal pradesh", "assam", "bihar", "chhattisgarh", "goa",
+        "gujarat", "haryana", "himachal pradesh", "jharkhand", "karnataka", "kerala",
+        "madhya pradesh", "maharashtra", "manipur", "meghalaya", "mizoram", "nagaland",
+        "odisha", "rajasthan", "sikkim", "tamil nadu", "telangana", "tripura",
+        "uttar pradesh", "uttarakhand", "west bengal", "chandigarh", "puducherry",
+    }),
+    # No two-letter codes: TN, GA, AR, MN and others are US state codes too, and with India the
+    # target its pack runs first, so "Nashville, TN" would read India.
+    subdivision_codes=frozenset(),
+    # A bare six-digit run is not distinctive enough to confirm India (CHN, SGP, RUS share it).
+    postal_pattern=None,
+    cities=CITIES_BY_ISO3["IND"],
+)
+
+# Packs a tenant gets only by targeting their country, so a profile that does not target it
+# reads every posting exactly as before. Known residual: "Bangalore, IN" still reads Indiana,
+# because the USA pack's state code is strong and no India signal in that segment is.
+OPT_IN_PACKS: dict[str, CountryPack] = dict(IND=IND_PACK)

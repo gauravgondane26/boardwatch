@@ -15,7 +15,7 @@ import hashlib
 import json
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from importlib.resources import files
 from pathlib import Path
@@ -57,6 +57,8 @@ class FieldTier:
     words: Mapping[str, SeniorityBand]
     roman: Mapping[str, SeniorityBand]
     entry_markers: tuple[str, ...] = ()
+    # Read only when no word, level or numeral decided the band (`parse_seniority` step 5).
+    floor_words: Mapping[str, SeniorityBand] = field(default_factory=dict)
     entry_body_markers: tuple[str, ...] = ()
     entry_body_exclusions: tuple[str, ...] = ()
     entry_marker_vetoes: tuple[str, ...] = ()
@@ -221,6 +223,11 @@ def load_leveling(config_dir: Path) -> LevelingCatalog:
             _key(k, f"field {fname!r} roman").upper(): _band(v, f"field {fname!r} roman {k!r}")
             for k, v in ((body or {}).get("roman") or {}).items()
         }
+        floor_words = {
+            _key(k, f"field {fname!r} floor_words").casefold():
+                _band(v, f"field {fname!r} floor word {k!r}")
+            for k, v in ((body or {}).get("floor_words") or {}).items()
+        }
         phrases = {
             key: _phrases((body or {}).get(key), f"field {fname!r} {key}")
             for key in (
@@ -229,7 +236,7 @@ def load_leveling(config_dir: Path) -> LevelingCatalog:
             )
         }
         fields[fname] = FieldTier(
-            words=words, roman=roman,
+            words=words, roman=roman, floor_words=floor_words,
             entry_markers=phrases["entry_markers"],
             entry_body_markers=phrases["entry_body_markers"],
             entry_body_exclusions=phrases["entry_body_exclusions"],

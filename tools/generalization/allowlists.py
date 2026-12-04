@@ -64,7 +64,7 @@ SHIPPED_DATA: dict[str, DataEntry] = {
         "vocabularies and ranks. Describes how postings word requirements, not one "
         "user's situation. A wrong pattern is a wrong verdict, so it is pinned rather "
         "than exempted (D-P2-7). Overridable per user via {config_dir}/rules.yaml",
-        pin="sha256:a1d2ae30bce1e6d1185647e41a313d552160ea316518190ecd1452033f66ffd9",
+        pin="sha256:95823986eb735bcfb7b90a6238d9201ce00f6013c2a103cfdcb531eddfa1ad34",
     ),
     "src/boardwatch/tailor/equivalences.yaml": DataEntry(
         kind="taxonomy",
@@ -97,7 +97,7 @@ SHIPPED_DATA: dict[str, DataEntry] = {
         "contains no company names at all, because a company's ladder is not a fact "
         "boardwatch can ship. The company binding is user config in "
         "{config_dir}/leveling-bindings.yaml (D-246)",
-        pin="sha256:138235fe3bd8f8493397af2678ea78f631dc1e7e504b61eefe8821154c4b1693",
+        pin="sha256:dc8d418b201eae209673992d6f7a8ec87d49c4286c834de38e939d6a6e45385d",
     ),
     "src/boardwatch/registry/companies.yaml": DataEntry(
         kind="company_enumeration",

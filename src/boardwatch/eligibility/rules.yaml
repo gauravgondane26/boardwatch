@@ -103,7 +103,7 @@ families:
         choices: [citizen, permanent_resident, ead_or_similar, needs_sponsorship, prefer_not_to_say]
       - name: jurisdiction
         type: choice
-        choices: [us, ca, uk, eu, other, unspecified]
+        choices: [us, ca, uk, eu, in, other, unspecified]
       # P2a: orthogonal to `status`. Declaring this explicitly is what lets an
       # ead_or_similar holder be DECIDED against a sponsorship restriction instead of
       # forced to abstain; left unset, the resolver falls back to `status` alone.
@@ -206,6 +206,13 @@ families:
         scope: sentence
         requirement_text: "Must be authorized to work in Canada"
         pattern: '(?:must\s+(?:be|have|hold|possess)|require[sd]?|(?:will\s+)?needs?(?:\s+to\s+(?:be|have|hold|possess))?|proof\s+of|able\s+to\s+(?:provide|show))\s+(?:(?!\b(?:and|but|while|whereas|preferred|desirable|ideally|bonus|plus|desired|nice|for|in|of|at|on|from|by|with|as|within|under|across)\b)\w+\s+){0,3}?(?:(?:legally\s+)?(?:authori[sz]ed|eligible)\s+to\s+work\s+in\s+Canada|(?:the\s+)?(?:right|authori[sz]ation)\s+to\s+work\s+in\s+Canada|Canadian\s+work\s+authori[sz]ation)|(?:(?:legally\s+)?(?:authori[sz]ed|eligible)\s+to\s+work\s+in\s+Canada|(?:the\s+)?(?:right|authori[sz]ation)\s+to\s+work\s+in\s+Canada|Canadian\s+work\s+authori[sz]ation)\s*(?:(?!\b(?:and|but|while|whereas|preferred|desirable|ideally|bonus|plus|desired|nice|for|in|of|at|on|from|by|with|as|within|under|across)\b)[\w\x27]+\s+){0,3}?(?:required|mandatory|necessary|essential|compulsory|needed|non-?negotiable|a\s+must|a\s+requirement)'
+      - id: in_authorization_required
+        requiredness: required
+        implies: authorization_required
+        jurisdiction: in
+        scope: sentence
+        requirement_text: "Must be authorized to work in India"
+        pattern: '(?:must\s+(?:be|have|hold|possess)|require[sd]?|(?:will\s+)?needs?(?:\s+to\s+(?:be|have|hold|possess))?|proof\s+of|able\s+to\s+(?:provide|show))\s+(?:(?!\b(?:and|but|while|whereas|preferred|desirable|ideally|bonus|plus|desired|nice|for|in|of|at|on|from|by|with|as|within|under|across)\b)\w+\s+){0,3}?(?:(?:legally\s+)?(?:authori[sz]ed|eligible)\s+to\s+work\s+in\s+India|(?:the\s+)?(?:right|authori[sz]ation)\s+to\s+work\s+in\s+India|Indian\s+work\s+authori[sz]ation)|(?:(?:legally\s+)?(?:authori[sz]ed|eligible)\s+to\s+work\s+in\s+India|(?:the\s+)?(?:right|authori[sz]ation)\s+to\s+work\s+in\s+India|Indian\s+work\s+authori[sz]ation)\s*(?:(?!\b(?:and|but|while|whereas|preferred|desirable|ideally|bonus|plus|desired|nice|for|in|of|at|on|from|by|with|as|within|under|across)\b)[\w\x27]+\s+){0,3}?(?:required|mandatory|necessary|essential|compulsory|needed|non-?negotiable|a\s+must|a\s+requirement)'
       - id: us_citizen_or_lpr_required
         requiredness: required
         implies: citizen_or_lpr_required
@@ -691,8 +698,13 @@ families:
         # must bridge a degree DIRECTLY to a years-of-experience arm, both same-line (no \n
         # in the gap) — "degree in X, Y, or a related field" coordinates FIELDS, not a
         # degree-vs-experience choice, and must not abstain a genuine floor elsewhere.
+        # In the years-first branch no degree word may sit between `experience` and the `or`:
+        # "4+ Years of relevant experience and a Bachelor's or Master's degree" names the degree
+        # BEFORE its `or`, so that `or` chooses between degrees and the years bar stays a floor.
+        # A degree LADDER still abstains through the third branch: "8 years with a Bachelor's;
+        # or 6 years and a Master's" puts another years arm after its `or`, a real second path.
         abstain_by_adjacent:
-          - &degree_alternative_to_years "(?:(?:Bachelor['’‘]?s?|Master['’‘]?s?|Doctora\\w+|Ph\\.?D\\.?|(?<![\\w.])B\\.?S\\.?(?!\\w)|(?<![\\w.])B\\.?A\\.?(?!\\w)|(?<![\\w.])M\\.?S\\.?(?!\\w)|(?<![\\w.])M\\.?Sc\\.?(?!\\w)|(?<![\\w.])M\\.?Eng\\.?(?!\\w)|(?<![\\w.])M\\.?B\\.?A\\.?(?!\\w)|(?:Graduate|Advanced|Undergraduate)\\s+degree|degree\\s+in)[^.\\n]{0,80}?\\bor\\b\\s*(?:a\\s+minimum\\s+of\\s+|at\\s+least\\s+)?(?:\\d{1,2}|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)(?:\\s*\\(\\s*\\d{1,2}\\s*\\))?)\\s*\\+?\\s*years?\\b[^.\\n]{0,25}?experience)|(?:(?:\\d{1,2}|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)(?:\\s*\\(\\s*\\d{1,2}\\s*\\))?)\\s*\\+?\\s*years?\\b[^.\\n]{0,25}?experience[^.\\n]{0,40}?\\bor\\b[^.\\n]{0,40}?(?:Bachelor['’‘]?s?|Master['’‘]?s?|Doctora\\w+|Ph\\.?D\\.?|(?<![\\w.])B\\.?S\\.?(?!\\w)|(?<![\\w.])B\\.?A\\.?(?!\\w)|(?<![\\w.])M\\.?S\\.?(?!\\w)|(?<![\\w.])M\\.?Sc\\.?(?!\\w)|(?<![\\w.])M\\.?Eng\\.?(?!\\w)|(?<![\\w.])M\\.?B\\.?A\\.?(?!\\w)|(?:Graduate|Advanced|Undergraduate)\\s+degree|degree\\s+in))"
+          - &degree_alternative_to_years "(?:(?:Bachelor['’‘]?s?|Master['’‘]?s?|Doctora\\w+|Ph\\.?D\\.?|(?<![\\w.])B\\.?S\\.?(?!\\w)|(?<![\\w.])B\\.?A\\.?(?!\\w)|(?<![\\w.])M\\.?S\\.?(?!\\w)|(?<![\\w.])M\\.?Sc\\.?(?!\\w)|(?<![\\w.])M\\.?Eng\\.?(?!\\w)|(?<![\\w.])M\\.?B\\.?A\\.?(?!\\w)|(?:Graduate|Advanced|Undergraduate)\\s+degree|degree\\s+in)[^.\\n]{0,80}?\\bor\\b\\s*(?:a\\s+minimum\\s+of\\s+|at\\s+least\\s+)?(?:\\d{1,2}|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)(?:\\s*\\(\\s*\\d{1,2}\\s*\\))?)\\s*\\+?\\s*years?\\b[^.\\n]{0,25}?experience)|(?:(?:\\d{1,2}|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)(?:\\s*\\(\\s*\\d{1,2}\\s*\\))?)\\s*\\+?\\s*years?\\b[^.\\n]{0,25}?experience(?:(?!Bachelor|Master|Doctora|Ph\\.?D|degree)[^.\\n]){0,40}?\\bor\\b[^.\\n]{0,40}?(?:Bachelor['’‘]?s?|Master['’‘]?s?|Doctora\\w+|Ph\\.?D\\.?|(?<![\\w.])B\\.?S\\.?(?!\\w)|(?<![\\w.])B\\.?A\\.?(?!\\w)|(?<![\\w.])M\\.?S\\.?(?!\\w)|(?<![\\w.])M\\.?Sc\\.?(?!\\w)|(?<![\\w.])M\\.?Eng\\.?(?!\\w)|(?<![\\w.])M\\.?B\\.?A\\.?(?!\\w)|(?:Graduate|Advanced|Undergraduate)\\s+degree|degree\\s+in))|(?:(?:\\d{1,2}|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)(?:\\s*\\(\\s*\\d{1,2}\\s*\\))?)\\s*\\+?\\s*years?\\b[^.\\n]{0,25}?experience[^.\\n]{0,40}?(?:Bachelor|Master|Doctora|Ph\\.?D|degree)[^.\\n]{0,40}?\\bor\\b[^.\\n]{0,40}?(?:\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\\s*\\+?\\s*years?\\b)"
       # A bar stated in MONTHS is the same bar. Every pattern above requires `years?`, so
       # "at least 18 months of professional experience" wrote NO row at all and the posting
       # carried nothing evaluable -- the shape the keystone treats as a monitoring failure.
@@ -1164,13 +1176,15 @@ families:
       # Same suppressors as `total_years_minimum`, for the same reasons: a labelled block is
       # as capable of being hedged ("Experience Preferred: 5 years") or company-side as any
       # other, and a degree disjunction waives this bar as it waives that one.
+      # The label may be abbreviated, "Exp: 4-12yrs" (Indian job boards write it that way); the
+      # separator and the years unit are still required, so an expiry date cannot match.
       - id: labeled_years_minimum
         requiredness: required
         implies: total_years_minimum
         scope: sentence
         capture: years
         requirement_text: "At least {years} years of total experience"
-        pattern: '\bexperience(?:\s+(?:required|requirements?|needed|level|range))?\s*[:\-–—]+\s*(?:(?:at\s+least|a\s+minimum\s+of|minimum\s+of|min\.?)\s+)?(?P<years>(?<!between\s\d\sand\s)(?<!between\s\d\d\sand\s)(?<!\d\s[-–—]\s)(?<!\d[-–—]\s)(?<!months\s[-–—]\s)\d{1,2}|(?<!to\s)(?<!between\s\w{1}\sand\s)(?<!between\s\w{2}\sand\s)(?<!between\s\w{3}\sand\s)(?<!between\s\w{4}\sand\s)(?<!between\s\w{5}\sand\s)(?<!between\s\w{6}\sand\s)(?<!between\s\w{7}\sand\s)(?<!between\s\w{8}\sand\s)(?<!between\s\w{9}\sand\s)(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)(?:\s*\(\s*\d{1,2}\s*\))?)\s*(?:(?:[-–—]|\s+to\s+)\s*\d{1,2})?\s*\+?\s*(?:years?|yrs?)(?!\w)\.?'
+        pattern: '\b(?:experience|exp\b\.?)(?:\s+(?:required|requirements?|needed|level|range))?\s*[:\-–—]+\s*(?:(?:at\s+least|a\s+minimum\s+of|minimum\s+of|min\.?)\s+)?(?P<years>(?<!between\s\d\sand\s)(?<!between\s\d\d\sand\s)(?<!\d\s[-–—]\s)(?<!\d[-–—]\s)(?<!months\s[-–—]\s)\d{1,2}|(?<!to\s)(?<!between\s\w{1}\sand\s)(?<!between\s\w{2}\sand\s)(?<!between\s\w{3}\sand\s)(?<!between\s\w{4}\sand\s)(?<!between\s\w{5}\sand\s)(?<!between\s\w{6}\sand\s)(?<!between\s\w{7}\sand\s)(?<!between\s\w{8}\sand\s)(?<!between\s\w{9}\sand\s)(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)(?:\s*\(\s*\d{1,2}\s*\))?)\s*(?:(?:[-–—]|\s+to\s+)\s*\d{1,2})?\s*\+?\s*(?:years?|yrs?)(?!\w)\.?'
         subject_suppressors: [*company_side_years]
         suppressed_by_sentence: [*company_tenure_after_bar]
         suppressed_by_predicate: [*credit_predicate]

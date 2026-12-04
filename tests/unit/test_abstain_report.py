@@ -87,7 +87,7 @@ def test_every_catalog_rule_appears_even_with_no_rows() -> None:
     report = build_abstain_report(cat, {})
 
     assert [rule.rule_id for rule in report.rules] == rule_ids(cat)
-    assert len(report.rules) == 71  # 69 -> 71: the D-651 bare degree bar and its carrier; 57 -> 59: the two months patterns (2026-09-04); 59 -> 60: `labeled_years_minimum` (2026-09-05); 60 -> 62: the two T178 ceilings; 62 -> 64: the two T200 domain range twins; 64 -> 65: the `scoped_years_preferred` carrier (T173); 65 -> 69: the two T221 degree-length patterns and their carriers
+    assert len(report.rules) == 72  # 71 -> 72: in_authorization_required (D-677); 69 -> 71: the D-651 bare degree bar and its carrier; 57 -> 59: the two months patterns (2026-09-04); 59 -> 60: `labeled_years_minimum` (2026-09-05); 60 -> 62: the two T178 ceilings; 62 -> 64: the two T200 domain range twins; 64 -> 65: the `scoped_years_preferred` carrier (T173); 65 -> 69: the two T221 degree-length patterns and their carriers
 
 
 def test_a_rule_that_never_fired_has_no_rate_rather_than_zero() -> None:
@@ -144,7 +144,7 @@ def test_never_fired_is_not_counted_as_fully_abstaining() -> None:
     report = build_abstain_report(cat, {})
 
     assert report.fully_abstaining == ()
-    assert len(report.never_fired) == 71  # 69 -> 71: the D-651 bare degree bar and its carrier; 57 -> 59: the two months patterns (2026-09-04); 59 -> 60: `labeled_years_minimum` (2026-09-05); 60 -> 62: the two T178 ceilings; 62 -> 64: the two T200 domain range twins; 64 -> 65: the `scoped_years_preferred` carrier (T173); 65 -> 69: the two T221 degree-length patterns and their carriers
+    assert len(report.never_fired) == 72  # 71 -> 72: in_authorization_required (D-677); 69 -> 71: the D-651 bare degree bar and its carrier; 57 -> 59: the two months patterns (2026-09-04); 59 -> 60: `labeled_years_minimum` (2026-09-05); 60 -> 62: the two T178 ceilings; 62 -> 64: the two T200 domain range twins; 64 -> 65: the `scoped_years_preferred` carrier (T173); 65 -> 69: the two T221 degree-length patterns and their carriers
 
 
 def test_the_formerly_exempt_rules_decide_and_are_not_flagged_undecidable() -> None:
